@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 """MCP server exposing a push-notification tool.
 
-Thin wrapper over the Apprise push gateway (default: node64:27319 -> Telegram).
-The tool just POSTs to the gateway; all chat credentials / proxy / channels stay
-in the gateway. Config via env:
+Thin wrapper over an Apprise push gateway. The tool just POSTs to the gateway;
+all chat credentials / proxy / channels stay in the gateway. Point it at your
+own gateway with NOTIFY_GATEWAY_URL. Config via env:
 
-  NOTIFY_GATEWAY_URL    gateway notify endpoint (default http://node64:27319/notify)
+  NOTIFY_GATEWAY_URL    gateway notify endpoint (default http://localhost:27319/notify)
   NOTIFY_GATEWAY_TOKEN  bearer token (else read from NOTIFY_TOKEN_FILE)
   NOTIFY_TOKEN_FILE     path to a file holding the token (default: ./.token next to this script)
 """
-import os
+
 import json
-import urllib.request
+import os
 import urllib.error
+import urllib.request
 
 from mcp.server.fastmcp import FastMCP
 
-GATEWAY_URL = os.environ.get("NOTIFY_GATEWAY_URL", "http://node64:27319/notify")
+GATEWAY_URL = os.environ.get("NOTIFY_GATEWAY_URL", "http://localhost:27319/notify")
 
 
 def _token() -> str:
@@ -43,7 +44,7 @@ def _post(message: str, title: str = "", tag: str = "default"):
         method="POST",
         headers={
             "Content-Type": "application/json",
-            "Authorization": "Bearer %s" % _token(),
+            "Authorization": f"Bearer {_token()}",
         },
     )
     # Empty ProxyHandler == never use a proxy for this request (gateway is on the LAN).
@@ -53,9 +54,9 @@ def _post(message: str, title: str = "", tag: str = "default"):
             resp = json.loads(r.read() or b"{}")
         return bool(resp.get("ok")), json.dumps(resp, ensure_ascii=False)
     except urllib.error.HTTPError as e:
-        return False, "HTTP %s: %s" % (e.code, e.read().decode("utf-8", "ignore"))
+        return False, f"HTTP {e.code}: {e.read().decode('utf-8', 'ignore')}"
     except Exception as e:
-        return False, "error: %s" % e
+        return False, f"error: {e}"
 
 
 mcp = FastMCP("notify")
