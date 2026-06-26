@@ -1,0 +1,39 @@
+[project]
+name = "notify-mcp"
+version = "0.1.0"
+description = "MCP push-notification tool: a thin wrapper over an Apprise push gateway."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=1.0",          # the MCP wrapper (notify_mcp.py)
+]
+
+[project.optional-dependencies]
+gateway = [
+    "apprise>=1.9",      # only the gateway (server.py) needs this
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pre-commit>=3",
+]
+
+# Managed with uv: `uv sync` (deps + dev) / `uv sync --extra gateway` (also the gateway).
+# uv.lock is committed for reproducible installs.
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes, I import-sorting, UP pyupgrade, B bugbear,
+# SIM simplify, C4 comprehensions. These catch real bugs (B), dead/undefined
+# names (F), and keep imports + style consistent.
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4"]
+# E501 (line length) is enforced by the formatter, not the linter, to avoid
+# fighting over strings/URLs that can't wrap.
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
