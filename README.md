@@ -50,7 +50,7 @@ printf '%s' '<BEARER_TOKEN>' > .token && chmod 600 .token
 User scope (available in every project):
 
 ```bash
-claude mcp add notify -s user -- python3 /nfs/FM/chenshuailin/projects/messagers/notify_mcp.py
+claude mcp add notify -s user -- python3 /nfs/FM/chenshuailin/projects/messagers/notify-mcp/notify_mcp.py
 ```
 
 Restart / reconnect Claude Code so it picks up the new server. After that the
