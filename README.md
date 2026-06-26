@@ -1,5 +1,7 @@
 # messagers — MCP push-notification tool
 
+English | [简体中文](README.zh-CN.md)
+
 An MCP server that gives any MCP client (Claude Code, etc.) a `send_notification`
 tool. The AI calls it to proactively push a short message to your phone — no need
 to read any doc or remember a curl/token. It is a **thin wrapper**: the tool just
@@ -14,7 +16,7 @@ Claude / MCP client ── send_notification(message, title?, tag?) ──► no
 ```
 
 The gateway itself (server, systemd, Telegram/Feishu config, proxy) is documented in
-the slime repo's `NOTIFY_GATEWAY.md`.
+[`NOTIFY_GATEWAY.md`](./NOTIFY_GATEWAY.md) in this repo.
 
 ## The tool
 
