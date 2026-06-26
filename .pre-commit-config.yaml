@@ -1,0 +1,34 @@
+# Run `pre-commit install` once per clone to activate. CI-equivalent: `pre-commit run --all-files`.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.20
+    hooks:
+      - id: ruff          # lint + autofix (import order, pyflakes, bugbear, ...)
+        args: [--fix]
+      - id: ruff-format   # enforce formatting (the required one)
+
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.11.24
+    hooks:
+      - id: uv-lock       # fail if uv.lock is out of sync with pyproject.toml
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      # --- secret / footgun guards (this repo handles bearer tokens) ---
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: [--maxkb=512]
+      # --- correctness ---
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      # --- hygiene ---
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+        args: [--fix=lf]
