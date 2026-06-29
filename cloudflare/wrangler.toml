@@ -1,0 +1,11 @@
+# Cloudflare Worker config for the remote `page_user` MCP server.
+# `name` becomes part of the URL: https://<name>.<your-subdomain>.workers.dev
+# It is just an address — it does NOT need to match the MCP tool name.
+name = "pager-mcp"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Secrets are NOT stored here. Set them with:
+#   wrangler secret put AUTH_TOKEN
+#   wrangler secret put BOT_TOKEN
+#   wrangler secret put TARGETS     # JSON: {"default":"<chat_id>"}
