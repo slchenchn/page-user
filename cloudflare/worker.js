@@ -30,16 +30,20 @@ const TOOL = {
     "they are clearly watching. Always set `session` to a short label of the task/session " +
     "so the user knows which run this is about. Set `host` to the machine name (run " +
     "`hostname` if unsure) and `agent` to which coding CLI you are (e.g. 'claude-code', " +
-    "'codex'). Use `table` for any tabular data (metrics, step/loss, etc.) — pass rows of " +
-    "strings, NOT a hand-drawn ASCII table.",
+    "'codex'). Keep `message` short and glanceable — a phone alert, not a report: the " +
+    "takeaway plus at most a few short lines (newlines / '- ' bullets); point to a file " +
+    "or location for detail instead of inlining it. Only use `table` for genuinely " +
+    "numeric tabular data — never to format prose, key-value pairs, or conclusions.",
   inputSchema: {
     type: "object",
     properties: {
       message: {
         type: "string",
         description:
-          "The notification body. One line, lead with what they'd act on, e.g. " +
-          "'train run failed: OOM at step 1200'.",
+          "The notification body — a glanceable phone alert, NOT a report. Keep it short: " +
+          "the key takeaway plus at most a few short lines (break with newlines / '- ' " +
+          "bullets). Don't inline full analysis or long enumerations — state the conclusion " +
+          "and point to a file/location for the details.",
       },
       title: { type: "string", description: "Optional short title / headline shown in bold." },
       host: {
@@ -57,9 +61,11 @@ const TOOL = {
       table: {
         type: "array",
         description:
-          "Optional tabular data, rendered as an aligned monospace table. Array of rows; " +
-          "each row is an array of cell strings. The first row is treated as the header, " +
-          'e.g. [["step","loss","acc"],["1200","1.03","0.71"]].',
+          "Optional. ONLY for genuinely numeric tabular data — multiple rows of values " +
+          "under column headers (e.g. step/loss/acc over time). Array of rows; each row is " +
+          "an array of cell strings; the first row is the header, e.g. " +
+          '[["step","loss","acc"],["1200","1.03","0.71"]]. Do NOT use it to format prose, ' +
+          "key-value pairs, or conclusions — put those in `message` as short lines.",
         items: { type: "array", items: { type: "string" } },
       },
       tag: {
