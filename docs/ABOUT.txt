@@ -1,44 +1,52 @@
-notify-mcp —— 一句话介绍
+page-user —— 一句话介绍
 ========================
 
 这是一个 MCP（Model Context Protocol）服务器，给 AI 助手（Claude Code、Codex CLI 等）
-加上一个 send_notification 工具。AI 在合适的时候主动调用它，把一条简短消息推送到
-你的手机（Telegram），让你在离开终端时也能收到关键提醒。
+加上一个 page_user 工具。AI 在合适的时候主动调用它，把一条简短消息推送到你的手机
+（Telegram），让你在离开终端时也能收到关键提醒。
 
 
 它能做什么
 ----------
 - 长任务跑完了 / 训练任务成功或失败 → 推一条到手机
 - AI 遇到需要你拍板的问题、卡住了 → 提醒你回来看一眼
+- 你要求"每隔一段时间汇报进度" → 配合定时驱动（Claude /loop、Codex cron）主动汇报
 - 你不用记 curl、不用记 token，AI 自己会调用
 
+每条消息都带上：机器名、是哪个 CLI（claude-code / codex）发的、session 标签，
+还能带对齐的表格（比如 step/loss 指标）。
 
-它是怎么工作的
---------------
-notify-mcp 是一个"薄封装"，本身不连聊天软件。它只是把消息 POST 给后端的
-Apprise 推送网关，真正的聊天凭据 / 代理 / 频道都放在网关里。
 
-  AI / MCP 客户端 ──► notify_mcp.py ──HTTP──► apprise 网关 ──► Telegram / 飞书 / ...
+它是怎么工作的（推荐形态）
+--------------------------
+整个服务器就是一个部署在 Cloudflare 上的 Worker（远程 MCP），机器上不跑任何进程。
+Claude / Codex 配置里只写一个 URL + token，调用工具时由 Worker 直连 Telegram。
+改一次重新部署，所有客户端立即生效。
+
+  AI / MCP 客户端 ──page_user(...)──► Cloudflare Worker（远程 MCP）──► Telegram
 
 
 这个工具长什么样
 ----------------
-  send_notification(message, title="", tag="default") -> "ok" 或错误信息
+  page_user(message, title?, host?, session?, agent?, table?, tag?)
 
   - message: 通知正文，一行话，开头写最该看的内容
              （例如："train run failed: OOM at step 1200"）
-  - title:   可选的加粗标题（例如节点名 / 任务名）
+  - title:   可选的加粗标题
+  - host:    机器名（默认取注册时设的 X-Host 头）
+  - session: 当前任务 / 会话标签
+  - agent:   哪个 CLI（默认取注册时设的 X-Agent 头）
+  - table:   二维字符串数组，渲染成对齐的等宽表格
   - tag:     发给哪个收件人分组，默认 "default"
 
 
 怎么用上它
 ----------
-1. 安装依赖：   uv sync          （依赖用 uv 管理，见 pyproject.toml / uv.lock）
-2. 放置 token： 把网关 bearer token 写进仓库根目录的 .token 文件
-3. 指向网关：   export NOTIFY_GATEWAY_URL=http://<网关host>:<端口>/notify
-4. 注册到客户端：在仓库根目录运行  ./scripts/install_mcp.sh
-                （会把 MCP 用 uv run 注册到 Claude Code 和 Codex CLI）
-5. 重启 / 重连客户端，工具会自动出现在工具列表里。
+1. 部署 Worker：见 ../cloudflare/README.md（保姆级步骤）。
+2. 注册到客户端：在仓库根目录运行
+     PAGE_USER_TOKEN=<AUTH_TOKEN> ./scripts/install_page_user.sh
+   （会把 page-user 注册到 Claude Code 和 Codex CLI，自动写入本机名和 CLI 名）
+3. 重启 / 重连客户端，工具会自动出现在工具列表里。
 
 详细说明见仓库根目录的 README.md（English）/ README.zh-CN.md（中文）。
-网关本身的部署文档见同目录的 NOTIFY_GATEWAY.md（一个示例部署，主机/端口/代理随机器而异）。
+不便使用 Cloudflare 时，可用 legacy 的自建 Apprise 网关（见 NOTIFY_GATEWAY.md）。

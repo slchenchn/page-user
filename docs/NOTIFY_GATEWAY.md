@@ -1,4 +1,7 @@
-# Push Notification Gateway (Apprise)
+# Push Notification Gateway (Apprise) — LEGACY
+
+> **这是 legacy 自建方案。** 推荐用 Cloudflare 远程 MCP(见 [`../cloudflare/README.md`](../cloudflare/README.md)),
+> 它无需自建网关、无需每台机器部署。本文档保留给不便使用 Cloudflare 的场景。
 
 一个部署在 **node64** 上的本地 HTTP 推送网关:任何 AI / 脚本 `POST` 一条消息,它经
 [Apprise](https://github.com/caronc/apprise) 转发到聊天软件(当前接 **Telegram**)。
